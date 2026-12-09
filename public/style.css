@@ -1,0 +1,232 @@
+/* Seletor universal: em CSS deve ser * (no seu trecho veio "-") para resetar margens e box-sizing de todos os elementos */
+* {
+  box-sizing: border-box; /* Inclui borda e padding no cálculo de largura e altura */
+  margin: 0;
+  padding: 0;
+}
+
+/* Estilos base da página */
+body {
+  font-family: Arial, Helvetica, sans-serif;
+  background-color: #f4f6f9; /* Cinza claro de fundo */
+  color: #1f2937; /* Cinza escuro para boa leitura */
+  line-height: 1.5;
+}
+
+/* Centraliza o conteúdo e limita a largura máxima em telas grandes */
+.conteiner {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 0 16px;
+}
+
+/* Barra superior escura do catálogo */
+.cabecalho {
+  background-color: #111827;
+  color: #ffffff;
+  padding: 24px 0;
+  margin-bottom: 24px;
+}
+
+.cabecalho h1 {
+  font-size: 1.6rem;
+  margin-bottom: 4px;
+}
+
+.cabecalho p {
+  color: #d1d5db;
+  font-size: 0.95rem;
+}
+
+/* Cartões brancos dos filtros e da consulta por ID, organizados com Flexbox */
+.controles,
+.busca-por-id {
+  background-color: #ffffff;
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+  padding: 16px;
+  margin-bottom: 16px;
+  display: flex;
+  flex-wrap: wrap; /* Permite que os itens quebrem de linha em telas menores */
+  gap: 12px;
+  align-items: flex-end; /* Alinha campos e botões pela base */
+}
+
+/* Cada grupo de label + input/select dentro dos controles */
+.campo {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 160px;
+  flex: 1; /* Cresce proporcionalmente para ocupar a linha */
+}
+
+/* Na busca por ID, centraliza verticalmente e limita a largura do input numérico */
+.busca-por-id {
+  align-items: center;
+}
+
+.busca-por-id input {
+  max-width: 160px;
+}
+
+label {
+  font-size: 0.85rem;
+  font-weight: bold;
+  color: #374151;
+}
+
+input,
+select {
+  padding: 8px 10px;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  font-size: 0.95rem;
+  background-color: #ffffff;
+  color: #111827;
+}
+
+/* Destaque visual quando o campo está selecionado/em foco (clique ou teclado) */
+input:focus,
+select:focus {
+  outline: 2px solid #2563eb;
+  border-color: #2563eb;
+}
+
+.acoes {
+  display: flex;
+  gap: 8px;
+}
+
+/* Botão primário padrão */
+button {
+  padding: 9px 14px;
+  border: none;
+  border-radius: 6px;
+  background-color: #2563eb;
+  color: #ffffff;
+  font-size: 0.9rem;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+/* Hover apenas quando o botão não está desabilitado */
+button:hover:not(:disabled) {
+  background-color: #1d4ed8;
+}
+
+/* Aparência de botão desabilitado (ex.: paginação na 1ª ou última página) */
+button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* Variação secundária para botões como Limpar, Ver lista completa, Anterior e Próxima */
+button.secundario {
+  background-color: #e5e7eb;
+  color: #1f2937;
+}
+
+button.secundario:hover:not(:disabled) {
+  background-color: #d1d5db;
+}
+
+/* Mensagens de status (carregando, vazio etc.) e estado de erro */
+.status {
+  margin-bottom: 12px;
+  font-size: 0.95rem;
+  font-weight: bold;
+  color: #1d4ed8;
+}
+
+.status.erro {
+  color: #b91c1c;
+}
+
+/* Texto auxiliar de paginação / contagem de itens */
+.metadados {
+  margin-bottom: 16px;
+  font-size: 0.9rem;
+  color: #4b5563;
+}
+
+/* Grade responsiva de cartões de produtos */
+.grade-produtos {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+/* Cartão individual de produto em coluna flexível */
+.cartao-produto {
+  background-color: #ffffff;
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.cartao-produto img {
+  width: 100%;
+  height: 180px;
+  object-fit: cover; /* Preenche o quadro sem distorcer a proporção */
+  background-color: #f3f4f6;
+}
+
+/* Corpo do cartão: flex: 1 faz o conteúdo ocupar o espaço restante */
+.corpo-produto {
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  flex: 1;
+}
+
+.categoria-produto {
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  color: #2563eb;
+  font-weight: bold;
+}
+
+.titulo-produto {
+  font-size: 1.05rem;
+  color: #111827;
+}
+
+/* flex: 1 empurra o .rodape-produto para o fim do cartão */
+.descricao-produto {
+  font-size: 0.88rem;
+  color: #4b5563;
+  flex: 1;
+}
+
+.rodape-produto {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-top: 8px;
+  border-top: 1px solid #f1f5f9;
+  font-size: 0.9rem;
+}
+
+.preco-produto {
+  font-weight: bold;
+  font-size: 1rem;
+  color: #111827;
+}
+
+.estoque-produto {
+  color: #374151;
+}
+
+/* Barra centralizada de paginação no rodapé da lista */
+.paginacao {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 32px;
+}

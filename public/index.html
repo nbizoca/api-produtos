@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<!-- Define o documento como HTML5 e o idioma principal da página como português do Brasil -->
+<html lang="pt-BR">
+<head>
+  <!-- Garante suporte correto a acentuação e caracteres especiais (UTF-8) -->
+  <meta charset="UTF-8" />
+  <!-- Adapta a escala inicial em telas de celular e tablets -->
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Catálogo de Produtos</title>
+  <!-- Importa a folha de estilos da mesma pasta (public/) -->
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- Cabeçalho principal com título e resumo das funcionalidades -->
+  <header class="cabecalho">
+    <div class="conteiner">
+      <h1>Catálogo de Produtos</h1>
+      <p>Consulta, pesquisa, filtro, ordenação e paginação</p>
+    </div>
+  </header>
+
+  <!-- Conteúdo principal da aplicação -->
+  <main class="conteiner">
+    <!-- Barra de filtros, ordenação e limite de itens por página -->
+    <section class="controles" aria-label="Controles de busca e filtro">
+      <div class="campo">
+        <label for="busca-nome">Buscar por nome</label>
+        <input type="text" id="busca-nome" placeholder="Ex.: phone" />
+      </div>
+
+      <div class="campo">
+        <label for="selecao-categoria">Categoria</label>
+        <!-- As demais opções (<option>) são preenchidas dinamicamente via script.js -->
+        <select id="selecao-categoria">
+          <option value="">Todas as categorias</option>
+        </select>
+      </div>
+
+      <div class="campo">
+        <label for="ordenar-por">Ordenar por</label>
+        <select id="ordenar-por">
+          <option value="">Padrão</option>
+          <option value="preco">Preço</option>
+          <option value="titulo">Título</option>
+        </select>
+      </div>
+
+      <div class="campo">
+        <label for="ordem-direcao">Ordem</label>
+        <select id="ordem-direcao">
+          <option value="asc">Crescente (asc)</option>
+          <option value="desc">Decrescente (desc)</option>
+        </select>
+      </div>
+
+      <div class="campo">
+        <label for="limite-itens">Itens por página (limit)</label>
+        <select id="limite-itens">
+          <option value="5" selected>5</option>
+          <option value="10">10</option>
+          <option value="15">15</option>
+        </select>
+      </div>
+
+      <!-- Botões para aplicar os filtros atuais ou resetar tudo -->
+      <div class="acoes">
+        <button type="button" id="botao-aplicar">Aplicar</button>
+        <button type="button" id="botao-limpar" class="secundario">Limpar</button>
+      </div>
+    </section>
+
+    <!-- Seção dedicada à busca direta por ID ou retorno à listagem completa -->
+    <section class="busca-por-id" aria-label="Consulta por ID">
+      <label for="produto-id">Consultar produto por ID:</label>
+      <input type="number" id="produto-id" min="1" placeholder="Ex.: 1" />
+      <button type="button" id="botao-buscar-id">Buscar ID</button>
+      <button type="button" id="botao-ver-todos" class="secundario">Ver lista completa</button>
+    </section>
+
+    <!-- Área de feedback (carregando, vazio ou erro) anunciada por leitores de tela -->
+    <section id="mensagem-status" class="status" role="status" aria-live="polite"></section>
+
+    <!-- Exibe informações como página atual, total de páginas ou quantidade exibida -->
+    <section id="metadados-paginacao" class="metadados"></section>
+
+    <!-- Container onde o script.js insere os cartões (.cartao-produto) -->
+    <section id="lista-produtos" class="grade-produtos" aria-label="Lista de produtos"></section>
+
+    <!-- Controles de navegação entre páginas -->
+    <nav class="paginacao" aria-label="Paginação">
+      <button type="button" id="botao-anterior" class="secundario">Anterior</button>
+      <span id="texto-pagina-atual">Página 1</span>
+      <button type="button" id="botao-proxima" class="secundario">Próxima</button>
+    </nav>
+  </main>
+
+  <!-- Carregado no fim do body para garantir que o DOM já exista ao rodar o JS -->
+  <script src="script.js"></script>
+</body>
+</html>
