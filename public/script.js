@@ -1,3 +1,201 @@
+const URL_BASE_API = "/api";
+
+const elementos = {
+  campoBuscaNome: document.getElementById("busca-nome"),
+  selecaoCategoria: document.getElementById("selecao-categoria"),
+  selecaoOrdenarPor: document.getElementById("ordenar-por"),
+  selecaoOrdemDirecao: document.getElementById("ordem-direcao"),
+  selecaoLimiteItens: document.getElementById("limite-itens"),
+  botaoAplicar: document.getElementById("botao-aplicar"),
+  botaoLimpar: document.getElementById("botao-limpar"),
+  campoProdutoId: document.getElementById("produto-id"),
+  botaoBuscarId: document.getElementById("botao-buscar-id"),
+  botaoVerTodos: document.getElementById("botao-ver-todos"),
+  mensagemStatus: document.getElementById("mensagem-status"),
+  metadadosPaginacao: document.getElementById("metadados-paginacao"),
+  listaProdutos: document.getElementById("lista-produtos"),
+  botaoAnterior: document.getElementById("botao-anterior"),
+  textoPaginaAtual: document.getElementById("texto-pagina-atual"),
+  botaoProxima: document.getElementById("botao-proxima"),
+};
+
+const estado = {
+  nome: "",
+  categoria: "",
+  ordenarPor: "",
+  ordem: "asc",
+  limite: 5,
+  pagina: 1,
+  totalPaginas: 1,
+  modo: "lista",
+};
+
+async function requisitarJson(url) {
+  const resposta = await fetch(url);
+  const dados = await resposta.json();
+
+  if (!resposta.ok) {
+    throw new Error(dados.erro || `Erro na requisição (${resposta.status}).`);
+  }
+
+  return dados;
+}
+
+function definirStatus(mensagem, erro = false) {
+  elementos.mensagemStatus.textContent = mensagem;
+  elementos.mensagemStatus.classList.toggle("erro", erro);
+}
+
+function limparMetadados() {
+  elementos.metadadosPaginacao.textContent = "";
+}
+
+function exibirMetadados(dados, quantidade) {
+  if (dados) {
+    elementos.metadadosPaginacao.textContent =
+      `Página ${dados.pagina} de ${dados.totalPaginas} · ${dados.total} produtos`;
+    return;
+  }
+
+  elementos.metadadosPaginacao.textContent =
+    quantidade === 1 ? "1 produto encontrado" : `${quantidade} produtos encontrados`;
+}
+
+function atualizarControlesPaginacao({ page, totalPages }) {
+  estado.totalPaginas = totalPages;
+  elementos.textoPaginaAtual.textContent = `Página ${page}`;
+  elementos.botaoAnterior.disabled = page <= 1;
+  elementos.botaoProxima.disabled = page >= totalPages;
+}
+
+function renderizarProdutos(produtos) {
+  elementos.listaProdutos.replaceChildren();
+
+  for (const produto of produtos) {
+    const cartao = document.createElement("article");
+    cartao.className = "cartao-produto";
+
+    if (produto.imagem) {
+      const imagem = document.createElement("img");
+      imagem.src = produto.imagem;
+      imagem.alt = produto.titulo || "Imagem do produto";
+      cartao.append(imagem);
+    }
+
+    const corpo = document.createElement("div");
+    corpo.className = "corpo-produto";
+
+    const categoria = document.createElement("span");
+    categoria.className = "categoria-produto";
+    categoria.textContent = produto.categoria || "";
+
+    const titulo = document.createElement("h2");
+    titulo.className = "titulo-produto";
+    titulo.textContent = produto.titulo || "Produto sem título";
+
+    const descricao = document.createElement("p");
+    descricao.className = "descricao-produto";
+    descricao.textContent = produto.descricao || "";
+
+    const rodape = document.createElement("div");
+    rodape.className = "rodape-produto";
+
+    const preco = document.createElement("span");
+    preco.className = "preco-produto";
+    preco.textContent = Number.isFinite(Number(produto.preco))
+      ? new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" })
+          .format(Number(produto.preco))
+      : "Preço indisponível";
+
+    const estoque = document.createElement("span");
+    estoque.textContent = `Estoque: ${produto.estoque ?? "indisponível"}`;
+
+    rodape.append(preco, estoque);
+    corpo.append(categoria, titulo, descricao, rodape);
+    cartao.append(corpo);
+    elementos.listaProdutos.append(cartao);
+  }
+}
+
+function criarParametrosBusca() {
+  const parametros = new URLSearchParams({
+    page: String(estado.pagina),
+    limit: String(estado.limite),
+    ordem: estado.ordem,
+  });
+
+  if (estado.categoria) parametros.set("categoria", estado.categoria);
+  if (estado.ordenarPor) parametros.set("ordenarPor", estado.ordenarPor);
+  if (estado.nome) parametros.set("nome", estado.nome);
+
+  return parametros;
+}
+
+async function buscarListaProdutos() {
+  estado.modo = "lista";
+  definirStatus("Carregando produtos...");
+
+  try {
+    const dados = await requisitarJson(
+      `${URL_BASE_API}/produtos?${criarParametrosBusca()}`
+    );
+    const produtos = dados.produtos || [];
+
+    renderizarProdutos(produtos);
+    exibirMetadados(dados, produtos.length);
+    definirStatus(produtos.length ? "" : "Nenhum produto encontrado.");
+    atualizarControlesPaginacao({
+      page: dados.pagina || estado.pagina,
+      totalPages: dados.totalPaginas || 1,
+    });
+  } catch (erro) {
+    elementos.listaProdutos.replaceChildren();
+    limparMetadados();
+    definirStatus(erro.message || "Não foi possível carregar os produtos.", true);
+  }
+}
+
+async function buscarProdutosPorNome(nome) {
+  estado.nome = nome;
+  estado.pagina = 1;
+  estado.modo = "lista";
+  definirStatus(`Buscando por "${nome}"...`);
+
+  try {
+    const dados = await requisitarJson(
+      `${URL_BASE_API}/produtos/buscar?${criarParametrosBusca()}`
+    );
+    const produtos = dados.produtos || [];
+
+    renderizarProdutos(produtos);
+    exibirMetadados(dados, produtos.length);
+    definirStatus(produtos.length ? "" : "Nenhum produto encontrado.");
+    atualizarControlesPaginacao({
+      page: dados.pagina || 1,
+      totalPages: dados.totalPaginas || 1,
+    });
+  } catch (erro) {
+    elementos.listaProdutos.replaceChildren();
+    limparMetadados();
+    definirStatus(erro.message || "Não foi possível buscar os produtos.", true);
+  }
+}
+
+async function carregarCategorias() {
+  try {
+    const categorias = await requisitarJson(`${URL_BASE_API}/categorias`);
+
+    for (const nome of categorias) {
+      const opcao = document.createElement("option");
+      opcao.value = nome;
+      opcao.textContent = nome;
+      elementos.selecaoCategoria.append(opcao);
+    }
+  } catch (erro) {
+    definirStatus(erro.message || "Não foi possível carregar as categorias.", true);
+  }
+}
+
 // Busca um único produto pelo ID informado na API e atualiza a interface
 async function buscarProdutoPorId(id) {
   estado.modo = "porId"; // Indica que a tela está exibindo o resultado de uma consulta por ID
