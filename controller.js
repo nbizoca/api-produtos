@@ -119,7 +119,7 @@ async function listar(req, res) {
     }
 
     try {
-        const resultado = await service.listar(parametros);
+        const resultado = await service.listarProdutos(parametros);
 
         return res.status(200).json(resultado);
 
@@ -145,7 +145,7 @@ async function buscar(req, res) {
     }
 
     try {
-        const resultado = await service.buscar(
+        const resultado = await service.buscarProdutos(
             nome.trim(),
             parametros
         );
@@ -190,7 +190,7 @@ async function buscarPorId(req, res) {
 // Listagem das categorias
 async function categorias(req, res) {
     try {
-        const resultado = await service.categorias();
+        const resultado = await service.listarCategorias();
 
         return res.status(200).json(resultado);
 
