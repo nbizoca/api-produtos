@@ -105,6 +105,12 @@ function tratarErro(res, erro) {
         });
     }
 
+    if (status === 503) {
+        return res.status(503).json({
+            erro: 'API externa indisponível'
+        });
+    }
+
     return res.status(500).json({
         erro: 'Erro interno do servidor'
     });

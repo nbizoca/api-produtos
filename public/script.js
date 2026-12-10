@@ -103,11 +103,12 @@ function renderizarProdutos(produtos) {
     const preco = document.createElement("span");
     preco.className = "preco-produto";
     preco.textContent = Number.isFinite(Number(produto.preco))
-      ? new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" })
+      ? new Intl.NumberFormat("pt-BR", { style: "currency", currency: "USD" })
           .format(Number(produto.preco))
       : "Preço indisponível";
 
     const estoque = document.createElement("span");
+    estoque.className = "estoque-produto";
     estoque.textContent = `Estoque: ${produto.estoque ?? "indisponível"}`;
 
     rodape.append(preco, estoque);
@@ -157,7 +158,6 @@ async function buscarListaProdutos() {
 
 async function buscarProdutosPorNome(nome) {
   estado.nome = nome;
-  estado.pagina = 1;
   estado.modo = "lista";
   definirStatus(`Buscando por "${nome}"...`);
 
@@ -297,19 +297,28 @@ elementos.campoProdutoId.addEventListener("keydown", (evento) => {
   }
 });
 
-// Navega para a página anterior quando estiver no modo de listagem paginada
+// Recarrega a página atual usando a busca certa
+function recarregarPagina() {
+  if (estado.nome) {
+    buscarProdutosPorNome(estado.nome);
+  } else {
+    buscarListaProdutos();
+  }
+}
+
+// Navega para a página anterior
 elementos.botaoAnterior.addEventListener("click", () => {
   if (estado.modo === "lista" && estado.pagina > 1) {
     estado.pagina -= 1;
-    buscarListaProdutos();
+    recarregarPagina();
   }
 });
 
-// Navega para a próxima página quando estiver no modo de listagem paginada
+// Navega para a próxima página
 elementos.botaoProxima.addEventListener("click", () => {
   if (estado.modo === "lista" && estado.pagina < estado.totalPaginas) {
     estado.pagina += 1;
-    buscarListaProdutos();
+    recarregarPagina();
   }
 });
 

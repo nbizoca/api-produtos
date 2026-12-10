@@ -1,4 +1,3 @@
-/* Seletor universal: em CSS deve ser * (no seu trecho veio "-") para resetar margens e box-sizing de todos os elementos */
 * {
   box-sizing: border-box; /* Inclui borda e padding no cálculo de largura e altura */
   margin: 0;
